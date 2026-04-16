@@ -372,36 +372,68 @@ img { max-width: 100%; display: block; }
 
 /* ===== SECTION 3: GLOBAL NETWORKS ===== */
 #mainContent3 {
-  position: relative; background: #F6F6F6; overflow: hidden;
+  position: relative; background: #f0f0ee; overflow: hidden;
   min-height: 780px; display: flex; align-items: stretch;
 }
 .global-bg-area { position: absolute; inset: 0; z-index: 0; }
-.world-map { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-start; padding-left: 2%; }
-.world-map svg { width: 60%; opacity: .13; }
-.countries { position: absolute; inset: 0; z-index: 1; }
-.country { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.country.c-korea { left: 42%; top: 28%; }
-.country.c-japan { left: 46%; top: 34%; }
-.country.c-china { left: 38%; top: 33%; }
-.country.c-usa   { left: 8%; top: 30%; }
-.country p { font-size: 11px; font-weight: 700; font-family: 'Barlow', sans-serif; color: #888; letter-spacing: .04em; }
-.dot-wrap { position: relative; }
-.dot { display: block; width: 9px; height: 9px; border-radius: 50%; background: #1a1a1a; }
-.wave {
-  position: absolute; top: 50%; left: 50%;
-  width: 9px; height: 9px; border-radius: 50%;
-  border: 1px solid #1a1a1a;
-  transform: translate(-50%,-50%);
-  animation: waveOut 2.2s ease-out infinite; opacity: 0;
+
+/* 지도 래퍼 — 왼쪽 65%만 */
+.world-map-wrap {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 65%;
 }
-.wave.w2 { animation-delay: .7s; }
-.wave.w3 { animation-delay: 1.4s; }
-@keyframes waveOut {
-  0%   { transform: translate(-50%,-50%) scale(1); opacity: .7; }
-  100% { transform: translate(-50%,-50%) scale(5); opacity: 0; }
+
+/* 배경 세계지도 PNG */
+.world-map-wrap .map-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  object-position: left center;
+  opacity: .3;
+}
+
+/* 핀 오버레이 SVG
+   ★ preserveAspectRatio="xMinYMid meet" → object-fit:contain + left center와 동일 스케일/정렬
+      → 핀이 PNG와 항상 완벽하게 일치 */
+.world-map-wrap .map-pins {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* SVG 핀 스타일 (viewBox 2898×1472 기준) */
+.map-pins .ndot { fill: #fff; stroke: #555; stroke-width: 3; }
+.map-pins .kdot {
+  fill: #5a9e3a;
+  filter: drop-shadow(0 0 8px rgba(90,158,58,.6));
+}
+.map-pins .clbl {
+  font: 700 22px/1 'Barlow', sans-serif;
+  fill: #333; letter-spacing: .06em;
+}
+.map-pins .kname { fill: #5a9e3a; font-size: 24px; }
+
+/* 동심원 애니메이션 */
+.map-pins .ring {
+  fill: none;
+  stroke: rgba(90,158,58,.5);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svgRing 3.6s ease-out infinite;
+}
+.map-pins .r1 { animation-delay: 0s; }
+.map-pins .r2 { animation-delay: 1.2s; }
+.map-pins .r3 { animation-delay: 2.4s; }
+
+@keyframes svgRing {
+  0%   { opacity: .65; transform: scale(.9); }
+  100% { opacity: 0;   transform: scale(1.1); }
 }
 #mainContent3 .area-box {
-  position: relative; z-index: 2;
+  position: relative; z-index: 10;
   display: flex; justify-content: flex-end; align-items: center;
   width: 100%; max-width: 1480px; margin: 0 auto;
   padding: 100px 80px;
@@ -845,43 +877,57 @@ img { max-width: 100%; display: block; }
       <!-- ④ GLOBAL NETWORKS -->
       <article id="mainContent3">
         <div class="global-bg-area" aria-hidden="true">
-          <div class="world-map">
-            <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
-              <ellipse cx="400" cy="200" rx="380" ry="185" fill="#1a1a1a"/>
-              <ellipse cx="200" cy="160" rx="120" ry="90" fill="#f6f6f6"/>
-              <ellipse cx="450" cy="150" rx="160" ry="80" fill="#f6f6f6"/>
-              <ellipse cx="560" cy="200" rx="80" ry="60" fill="#f6f6f6"/>
-              <ellipse cx="310" cy="260" rx="60" ry="40" fill="#f6f6f6"/>
-              <ellipse cx="700" cy="180" rx="60" ry="50" fill="#f6f6f6"/>
-              <ellipse cx="140" cy="240" rx="50" ry="30" fill="#f6f6f6"/>
+          <div class="world-map-wrap">
+            <!-- 배경 세계지도 PNG -->
+            <img class="map-img" src="images/Gemini_Generated_Image_wllg6gwllg6gwllg.png" alt="">
+            <!--
+              오버레이 SVG: 배경 이미지와 동일한 viewBox(0 0 1000 500) + preserveAspectRatio
+              → 국가 핀이 지도와 항상 정확히 일치
+            -->
+            <!--
+              PNG 실제 픽셀: 2898 × 1472
+              preserveAspectRatio="xMidYMid slice" = object-fit:cover 동일
+              핀 좌표 = PNG 픽셀 기준 (시각적 위치에서 직접 측정)
+            -->
+            <!--
+              viewBox = PNG 픽셀(2898x1472), preserveAspectRatio=xMinYMid meet
+              → object-fit:contain + object-position:left center 와 완전 동기화
+            -->
+            <svg class="map-pins"
+                 viewBox="0 0 2898 1472"
+                 xmlns="http://www.w3.org/2000/svg"
+                 preserveAspectRatio="xMinYMid meet">
+              <defs>
+                <!-- 링이 텍스트 영역(x>1850)에 넘어가지 않도록 클립 -->
+                <clipPath id="mapClip">
+                  <rect x="0" y="0" width="1850" height="1472"/>
+                </clipPath>
+              </defs>
+
+              <!-- 동심원: clipPath 적용 -->
+              <g clip-path="url(#mapClip)">
+                <circle class="ring r1" cx="1590" cy="610" r="90"/>
+                <circle class="ring r2" cx="1590" cy="610" r="200"/>
+                <circle class="ring r3" cx="1590" cy="610" r="320"/>
+              </g>
+
+              <!-- ── Korea (hub) ── 서울 -->
+              <circle class="kdot"  cx="1590" cy="610" r="10"/>
+              <text   class="clbl kname" x="1572" y="588" text-anchor="end">Korea</text>
+
+              <!-- ── Japan ── 혼슈 -->
+              <circle class="ndot" cx="2090" cy="660" r="8"/>
+              <text   class="clbl" x="2108" y="652">Japan</text>
+
+              <!-- ── China ── 베이징 -->
+              <circle class="ndot" cx="1080" cy="450" r="8"/>
+              <text   class="clbl" x="1098" y="442">China</text>
+
+              <!-- ── Vietnam ── 하노이 -->
+              <circle class="ndot" cx="830"  cy="840" r="8"/>
+              <text   class="clbl" x="848"   y="832">Vietnam</text>
+
             </svg>
-          </div>
-          <div class="countries">
-            <div class="country c-korea">
-              <p>Korea</p>
-              <div class="dot-wrap">
-                <span class="dot"></span>
-                <span class="wave w1"></span>
-                <span class="wave w2"></span>
-                <span class="wave w3"></span>
-              </div>
-            </div>
-            <div class="country c-japan">
-              <p>Japan</p>
-              <div class="dot-wrap"><span class="dot"></span></div>
-            </div>
-            <div class="country c-china">
-              <p>China</p>
-              <div class="dot-wrap">
-                <span class="dot"></span>
-                <span class="wave w1"></span>
-                <span class="wave w2"></span>
-              </div>
-            </div>
-            <div class="country c-usa">
-              <p>USA</p>
-              <div class="dot-wrap"><span class="dot"></span></div>
-            </div>
           </div>
         </div>
         <div class="area-box">
@@ -898,6 +944,14 @@ img { max-width: 100%; display: block; }
                 <defs>
                   <path id="cp" d="M 84,84 m -60,0 a 60,60 0 1,1 120,0 a 60,60 0 1,1 -120,0"/>
                 </defs>
+                <!-- 초록 원 배경 -->
+                <circle cx="84" cy="84" r="38" fill="#5a9e3a"/>
+                <!-- 화살표 (↗) -->
+                <g transform="translate(84,84)" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="-10" y1="10" x2="10" y2="-10"/>
+                  <polyline points="-2,-10 10,-10 10,2"/>
+                </g>
+                <!-- 회전 텍스트 -->
                 <g class="marquee-ring">
                   <text><textPath href="#cp" startOffset="0%">DISCOVER MORE · DISCOVER MORE · DISCOVER MORE ·&nbsp;</textPath></text>
                 </g>
@@ -1122,7 +1176,7 @@ img { max-width: 100%; display: block; }
     entries.forEach(function (e) {
       if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); }
     });
-  }, { threshold: 0.18 });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
   revEls.forEach(function (el) { revObs.observe(el); });
 
   /* ── COUNTUP ── */
