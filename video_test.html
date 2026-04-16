@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Video Test</title></head>
+<body style="background:#000;color:#fff">
+<h2>Video Test</h2>
+<video id="v1" controls width="640" height="360">
+  <source src="video/video_faststart.mp4" type="video/mp4">
+</video>
+<br>
+<video id="v2" src="video/video_faststart.mp4" controls width="640" height="360"></video>
+<br>
+<button onclick="check()">Check Status</button>
+<pre id="out"></pre>
+<script>
+function check() {
+  ['v1','v2'].forEach(id => {
+    const v = document.getElementById(id);
+    document.getElementById('out').textContent +=
+      id + ': readyState=' + v.readyState +
+      ' networkState=' + v.networkState +
+      ' paused=' + v.paused +
+      ' duration=' + v.duration +
+      ' error=' + (v.error ? v.error.code : 'none') + '\n';
+  });
+}
+
+// Auto-check after 2s
+window.addEventListener('load', () => {
+  setTimeout(check, 500);
+  setTimeout(check, 2000);
+  setTimeout(check, 5000);
+});
+</script>
+</body>
+</html>

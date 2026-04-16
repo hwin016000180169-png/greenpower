@@ -1,0 +1,10 @@
+# 대용량 비디오 원본 제외
+video/Video_with_eco-friendly_202604142016.mp4
+video/video_faststart.mp4
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
